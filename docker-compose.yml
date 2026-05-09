@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: watchroom-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-watchroom}
+      POSTGRES_USER: ${POSTGRES_USER:-watchroom}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-watchroom}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-watchroom} -d ${POSTGRES_DB:-watchroom}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: watchroom-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-watchroom}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-watchroom}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-watchroom}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-replace-this-secret-with-a-long-random-string-for-local-run}
+      APP_JWT_TTL_HOURS: ${APP_JWT_TTL_HOURS:-24}
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:8080}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+  backend-test:
+    image: gradle:8.10.2-jdk17
+    profiles: ["test"]
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - gradle_cache:/home/gradle/.gradle
+    command: gradle clean test --no-daemon
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+        VITE_USE_MOCKS: "false"
+    container_name: watchroom-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+
+volumes:
+  postgres_data:
+  gradle_cache:

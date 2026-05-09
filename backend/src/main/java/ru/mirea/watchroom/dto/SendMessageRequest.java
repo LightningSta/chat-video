@@ -1,0 +1,11 @@
+package ru.mirea.watchroom.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record SendMessageRequest(
+    @NotBlank(message = "Сообщение не может быть пустым")
+    @Size(max = 2000, message = "Сообщение должно быть не длиннее 2000 символов")
+    String text
+) {
+}

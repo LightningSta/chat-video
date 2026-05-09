@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/watchroom}
+    username: ${SPRING_DATASOURCE_USERNAME:watchroom}
+    password: ${SPRING_DATASOURCE_PASSWORD:watchroom}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update

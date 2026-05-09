@@ -1,0 +1,71 @@
+@baseUrl = http://localhost:8080/api
+@token = paste-token-here
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "displayName": "Назар Федоров",
+  "email": "student@mail.ru",
+  "password": "12345678"
+}
+
+### Login demo user
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@mail.ru",
+  "password": "12345678"
+}
+
+### Current user
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{token}}
+
+### List rooms
+GET {{baseUrl}}/rooms
+Authorization: Bearer {{token}}
+
+### Create room
+POST {{baseUrl}}/rooms
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Комната для курсовой",
+  "description": "Проверка backend на Java Spring Boot",
+  "videoUrl": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+}
+
+### Join room
+POST {{baseUrl}}/rooms/1/join
+Authorization: Bearer {{token}}
+
+### List messages
+GET {{baseUrl}}/rooms/1/messages
+Authorization: Bearer {{token}}
+
+### Send message
+POST {{baseUrl}}/rooms/1/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "text": "Проверка чата"
+}
+
+### Get playback
+GET {{baseUrl}}/rooms/1/playback
+Authorization: Bearer {{token}}
+
+### Update playback
+PUT {{baseUrl}}/rooms/1/playback
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "PLAYING",
+  "currentTime": 12.5
+}
